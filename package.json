@@ -1,0 +1,250 @@
+{
+  "name": "editor-maximizer",
+  "displayName": "Editor Maximizer",
+  "description": "Maximize editor space by hiding the sidebars and terminal panel, then restore what was open.",
+  "version": "1.0.0",
+  "publisher": "ronlievens",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ronlievens/vscode-double-click-tab-hide"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "editorMaximizer.hide.none",
+        "title": "Editor Maximizer",
+        "icon": {
+          "light": "assets/toolbar-light.svg",
+          "dark": "assets/toolbar-dark.svg"
+        }
+      },
+      {
+        "command": "editorMaximizer.hide.left",
+        "title": "Editor Maximizer",
+        "icon": {
+          "light": "assets/toolbar-light.svg",
+          "dark": "assets/toolbar-dark.svg"
+        }
+      },
+      {
+        "command": "editorMaximizer.hide.right",
+        "title": "Editor Maximizer",
+        "icon": {
+          "light": "assets/toolbar-light.svg",
+          "dark": "assets/toolbar-dark.svg"
+        }
+      },
+      {
+        "command": "editorMaximizer.hide.bottom",
+        "title": "Editor Maximizer",
+        "icon": {
+          "light": "assets/toolbar-light.svg",
+          "dark": "assets/toolbar-dark.svg"
+        }
+      },
+      {
+        "command": "editorMaximizer.hide.leftRight",
+        "title": "Editor Maximizer",
+        "icon": {
+          "light": "assets/toolbar-light.svg",
+          "dark": "assets/toolbar-dark.svg"
+        }
+      },
+      {
+        "command": "editorMaximizer.hide.leftBottom",
+        "title": "Editor Maximizer",
+        "icon": {
+          "light": "assets/toolbar-light.svg",
+          "dark": "assets/toolbar-dark.svg"
+        }
+      },
+      {
+        "command": "editorMaximizer.hide.rightBottom",
+        "title": "Editor Maximizer",
+        "icon": {
+          "light": "assets/toolbar-light.svg",
+          "dark": "assets/toolbar-dark.svg"
+        }
+      },
+      {
+        "command": "editorMaximizer.hide.all",
+        "title": "Editor Maximizer",
+        "icon": {
+          "light": "assets/toolbar-light.svg",
+          "dark": "assets/toolbar-dark.svg"
+        }
+      },
+      {
+        "command": "editorMaximizer.restore",
+        "title": "Editor Maximizer",
+        "icon": {
+          "light": "assets/toolbar-light.svg",
+          "dark": "assets/toolbar-dark.svg"
+        }
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "editorMaximizer.hide.none",
+          "when": "!editorMaximizer.isHidden && !sideBarVisible && !auxiliaryBarVisible && !panelVisible",
+          "group": "navigation"
+        },
+        {
+          "command": "editorMaximizer.hide.left",
+          "when": "!editorMaximizer.isHidden && sideBarVisible && !auxiliaryBarVisible && !panelVisible",
+          "group": "navigation"
+        },
+        {
+          "command": "editorMaximizer.hide.right",
+          "when": "!editorMaximizer.isHidden && !sideBarVisible && auxiliaryBarVisible && !panelVisible",
+          "group": "navigation"
+        },
+        {
+          "command": "editorMaximizer.hide.bottom",
+          "when": "!editorMaximizer.isHidden && !sideBarVisible && !auxiliaryBarVisible && panelVisible",
+          "group": "navigation"
+        },
+        {
+          "command": "editorMaximizer.hide.leftRight",
+          "when": "!editorMaximizer.isHidden && sideBarVisible && auxiliaryBarVisible && !panelVisible",
+          "group": "navigation"
+        },
+        {
+          "command": "editorMaximizer.hide.leftBottom",
+          "when": "!editorMaximizer.isHidden && sideBarVisible && !auxiliaryBarVisible && panelVisible",
+          "group": "navigation"
+        },
+        {
+          "command": "editorMaximizer.hide.rightBottom",
+          "when": "!editorMaximizer.isHidden && !sideBarVisible && auxiliaryBarVisible && panelVisible",
+          "group": "navigation"
+        },
+        {
+          "command": "editorMaximizer.hide.all",
+          "when": "!editorMaximizer.isHidden && sideBarVisible && auxiliaryBarVisible && panelVisible",
+          "group": "navigation"
+        },
+        {
+          "command": "editorMaximizer.restore",
+          "when": "editorMaximizer.isHidden",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "editorMaximizer.hide.none",
+          "when": "false"
+        },
+        {
+          "command": "editorMaximizer.hide.left",
+          "when": "false"
+        },
+        {
+          "command": "editorMaximizer.hide.right",
+          "when": "false"
+        },
+        {
+          "command": "editorMaximizer.hide.bottom",
+          "when": "false"
+        },
+        {
+          "command": "editorMaximizer.hide.leftRight",
+          "when": "false"
+        },
+        {
+          "command": "editorMaximizer.hide.leftBottom",
+          "when": "false"
+        },
+        {
+          "command": "editorMaximizer.hide.rightBottom",
+          "when": "false"
+        },
+        {
+          "command": "editorMaximizer.hide.all",
+          "when": "false"
+        },
+        {
+          "command": "editorMaximizer.restore",
+          "when": "false"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "editorMaximizer.hide.none",
+        "key": "ctrl+shift+f12",
+        "mac": "cmd+shift+f12",
+        "when": "!editorMaximizer.isHidden && !sideBarVisible && !auxiliaryBarVisible && !panelVisible"
+      },
+      {
+        "command": "editorMaximizer.hide.left",
+        "key": "ctrl+shift+f12",
+        "mac": "cmd+shift+f12",
+        "when": "!editorMaximizer.isHidden && sideBarVisible && !auxiliaryBarVisible && !panelVisible"
+      },
+      {
+        "command": "editorMaximizer.hide.right",
+        "key": "ctrl+shift+f12",
+        "mac": "cmd+shift+f12",
+        "when": "!editorMaximizer.isHidden && !sideBarVisible && auxiliaryBarVisible && !panelVisible"
+      },
+      {
+        "command": "editorMaximizer.hide.bottom",
+        "key": "ctrl+shift+f12",
+        "mac": "cmd+shift+f12",
+        "when": "!editorMaximizer.isHidden && !sideBarVisible && !auxiliaryBarVisible && panelVisible"
+      },
+      {
+        "command": "editorMaximizer.hide.leftRight",
+        "key": "ctrl+shift+f12",
+        "mac": "cmd+shift+f12",
+        "when": "!editorMaximizer.isHidden && sideBarVisible && auxiliaryBarVisible && !panelVisible"
+      },
+      {
+        "command": "editorMaximizer.hide.leftBottom",
+        "key": "ctrl+shift+f12",
+        "mac": "cmd+shift+f12",
+        "when": "!editorMaximizer.isHidden && sideBarVisible && !auxiliaryBarVisible && panelVisible"
+      },
+      {
+        "command": "editorMaximizer.hide.rightBottom",
+        "key": "ctrl+shift+f12",
+        "mac": "cmd+shift+f12",
+        "when": "!editorMaximizer.isHidden && !sideBarVisible && auxiliaryBarVisible && panelVisible"
+      },
+      {
+        "command": "editorMaximizer.hide.all",
+        "key": "ctrl+shift+f12",
+        "mac": "cmd+shift+f12",
+        "when": "!editorMaximizer.isHidden && sideBarVisible && auxiliaryBarVisible && panelVisible"
+      },
+      {
+        "command": "editorMaximizer.restore",
+        "key": "ctrl+shift+f12",
+        "mac": "cmd+shift+f12",
+        "when": "editorMaximizer.isHidden"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}
