@@ -17,64 +17,53 @@ const hideCommands: Record<string, PanelVisibility> = {
   "editorMaximizer.hide.all": { left: true, right: true, bottom: true },
 };
 
-export async function activate(context: vscode.ExtensionContext): Promise<void> {
-  let savedVisibility: PanelVisibility | undefined;
+let registrations: vscode.Disposable[] = [];
 
-  const restore = async (): Promise<void> => {
-    if (!savedVisibility) {
+export function activate(context: vscode.ExtensionContext): void {
+  let savedVisibility: PanelVisibility | undefined;
+  let busy = false;
+
+  async function toggle(visibility?: PanelVisibility): Promise<void> {
+    if (busy || (!savedVisibility && !visibility)) {
       return;
     }
 
-    const visibility = savedVisibility;
-    if (visibility.left) {
-      await vscode.commands.executeCommand("workbench.action.focusSideBar");
-    }
-    if (visibility.right) {
-      await vscode.commands.executeCommand("workbench.action.focusAuxiliaryBar");
-    }
-    if (visibility.bottom) {
-      await vscode.commands.executeCommand("workbench.action.terminal.focus");
-    }
-
-    savedVisibility = undefined;
-    await vscode.commands.executeCommand(
-      "setContext",
-      "editorMaximizer.isHidden",
-      false,
-    );
-  };
-
-  for (const [command, visibility] of Object.entries(hideCommands)) {
-    context.subscriptions.push(
-      vscode.commands.registerCommand(command, async () => {
-        if (savedVisibility) {
-          await restore();
-          return;
+    busy = true;
+    try {
+      if (savedVisibility) {
+        if (savedVisibility.left) {
+          await vscode.commands.executeCommand("workbench.action.focusSideBar");
         }
-
+        if (savedVisibility.right) {
+          await vscode.commands.executeCommand("workbench.action.focusAuxiliaryBar");
+        }
+        if (savedVisibility.bottom) {
+          await vscode.commands.executeCommand("workbench.action.terminal.focus");
+        }
+        await vscode.commands.executeCommand("setContext", "editorMaximizer.isHidden", false);
+        savedVisibility = undefined;
+      } else if (visibility) {
+        // Keep the original snapshot available even if a close fails midway.
         savedVisibility = visibility;
         await vscode.commands.executeCommand("workbench.action.closeSidebar");
-        await vscode.commands.executeCommand(
-          "workbench.action.closeAuxiliaryBar",
-        );
+        await vscode.commands.executeCommand("workbench.action.closeAuxiliaryBar");
         await vscode.commands.executeCommand("workbench.action.closePanel");
-        await vscode.commands.executeCommand(
-          "setContext",
-          "editorMaximizer.isHidden",
-          true,
-        );
-      }),
-    );
+        await vscode.commands.executeCommand("setContext", "editorMaximizer.isHidden", true);
+      }
+    } finally {
+      busy = false;
+    }
   }
 
-  context.subscriptions.push(
-    vscode.commands.registerCommand("editorMaximizer.restore", restore),
-  );
-  await vscode.commands.executeCommand(
-    "setContext",
-    "editorMaximizer.isHidden",
-    false,
-  );
+  for (const [command, visibility] of Object.entries(hideCommands)) {
+    registrations.push(vscode.commands.registerCommand(command, () => toggle(visibility)));
+  }
+  registrations.push(vscode.commands.registerCommand("editorMaximizer.restore", () => toggle()));
+  context.subscriptions.push(...registrations);
 }
 
-export function deactivate(): void {}
+export function deactivate(): void {
+  for (const registration of registrations.splice(0)) {
+    registration.dispose();
+  }
+}

@@ -1,0 +1,9 @@
+**/*
+!package.json
+!README.md
+!LICENSE
+!CHANGELOG.md
+!assets/toolbar-light.svg
+!assets/toolbar-dark.svg
+!images/icon.png
+!out/extension.js

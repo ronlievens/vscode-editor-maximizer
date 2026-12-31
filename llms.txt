@@ -1,0 +1,49 @@
+# Editor Maximizer
+
+Maximize editor space by hiding the sidebars and terminal panel, then restore what was open.
+
+## Architecture & Data Flow
+
+- Entry point: ./out/extension.js. The declared activationEvents array is ["onStartupFinished"]. activate registers nine commands in context.subscriptions and calls setContext with editorMaximizer.isHidden = false.
+- VS Code evaluates the menu and shortcut conditions. The selected hide command supplies a fixed PanelVisibility record mapping sideBarVisible to left, auxiliaryBarVisible to right and panelVisible to bottom. Direct calls use that command's record regardless of actual visibility.
+- savedVisibility lives in the activation closure. No workspaceState, globalState or disk persistence. Even an all-false record counts as saved.
+- Hide stores the record, awaits workbench.action.closeSidebar, workbench.action.closeAuxiliaryBar and workbench.action.closePanel in order, then sets editorMaximizer.isHidden to true via setContext.
+- Restore returns immediately without a record. Otherwise it conditionally awaits workbench.action.focusSideBar (left), workbench.action.focusAuxiliaryBar (right) and workbench.action.terminal.focus (bottom), in that order. It clears savedVisibility and resets the context to false. It does not save view IDs, dimensions or focus, or close manually opened regions.
+- Any hide command with a saved record calls restore instead. deactivate is empty. Reload loses the record. There is no custom error handling or logging.
+
+## Repository Map
+
+- src/extension.ts implements activation, the visibility map, command handlers and deactivation.
+- assets/toolbar-light.svg and assets/toolbar-dark.svg are shared editor title icons.
+- images/icon.png is the manifest icon. images/icon.svg is its vector counterpart.
+- images/screenshots/workspace.png and images/screenshots/maximized.png illustrate the two layouts.
+- No scripts/ or media/ directories. package.json defines npm scripts and contributions. tsconfig.json configures TypeScript and package-lock.json locks dependencies.
+
+## Configuration, Commands & Contributions
+
+- displayName: Editor Maximizer
+- name: editor-maximizer
+- publisher: ronlievens
+- version: 1.0.1
+- engines.vscode: ^1.85.0
+- No configuration properties, types or defaults. No Status Bar item, QuickPick or notification.
+- All commands use title "Editor Maximizer", editor/title group "navigation" and commandPalette when "false".
+- All keybindings use key "ctrl+shift+f12", mac "cmd+shift+f12". Each command has identical editor/title and keybinding when clauses.
+
+- editorMaximizer.hide.none | !editorMaximizer.isHidden && !sideBarVisible && !auxiliaryBarVisible && !panelVisible
+- editorMaximizer.hide.left | !editorMaximizer.isHidden && sideBarVisible && !auxiliaryBarVisible && !panelVisible
+- editorMaximizer.hide.right | !editorMaximizer.isHidden && !sideBarVisible && auxiliaryBarVisible && !panelVisible
+- editorMaximizer.hide.bottom | !editorMaximizer.isHidden && !sideBarVisible && !auxiliaryBarVisible && panelVisible
+- editorMaximizer.hide.leftRight | !editorMaximizer.isHidden && sideBarVisible && auxiliaryBarVisible && !panelVisible
+- editorMaximizer.hide.leftBottom | !editorMaximizer.isHidden && sideBarVisible && !auxiliaryBarVisible && panelVisible
+- editorMaximizer.hide.rightBottom | !editorMaximizer.isHidden && !sideBarVisible && auxiliaryBarVisible && panelVisible
+- editorMaximizer.hide.all | !editorMaximizer.isHidden && sideBarVisible && auxiliaryBarVisible && panelVisible
+- editorMaximizer.restore | editorMaximizer.isHidden
+
+## Build & Packaging Pipeline
+
+- npm ci installs locked dependencies.
+- compile = tsc -p .
+- vscode:prepublish = npm run compile
+- npx @vscode/vsce package invokes vscode:prepublish and produces editor-maximizer-1.0.1.vsix.
+- .vscodeignore contains one rule, images/screenshots/**. The documentation screenshots stay in Git.

@@ -2,10 +2,10 @@
   "name": "editor-maximizer",
   "displayName": "Editor Maximizer",
   "description": "Maximize editor space by hiding the sidebars and terminal panel, then restore what was open.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "ronlievens",
   "license": "MIT",
-  "icon": "assets/icon.png",
+  "icon": "images/icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/ronlievens/vscode-double-click-tab-hide"
@@ -17,9 +17,6 @@
     "Other"
   ],
   "main": "./out/extension.js",
-  "activationEvents": [
-    "onStartupFinished"
-  ],
   "contributes": {
     "commands": [
       {
@@ -241,10 +238,14 @@
   },
   "scripts": {
     "compile": "tsc -p .",
-    "vscode:prepublish": "npm run compile"
+    "vscode:prepublish": "npm run compile && npm run build",
+    "build": "node esbuild.mjs",
+    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters --noImplicitReturns && node --check esbuild.mjs && node --check scripts/layout.test.cjs",
+    "test": "npm run build && node --test scripts/layout.test.cjs"
   },
   "devDependencies": {
     "@types/vscode": "^1.85.0",
+    "esbuild": "^0.28.2",
     "typescript": "^5.4.0"
   }
 }
